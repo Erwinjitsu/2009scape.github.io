@@ -109,9 +109,14 @@ hiscores.linkLeftTabActivityNames = (loc = "activities") => {
 
 hiscores.initializePageArrows = (loc = "hiscores") => {
 	if (!params.skill && params.player) {
-		document.getElementById("button-up").style.visibility.hidden = 'hidden';
-		document.getElementById("button-down").style.visibility.hidden = 'hidden';
+		document.getElementById("button-up").style.visibility = 'hidden';
+		document.getElementById("button-down").style.visibility = 'hidden';
 	} else {
+		if (!params.page || params.page == "0") {
+			document.getElementById("button-up").style.visibility = 'hidden';
+		}
+		// TODO: Last page hiding as well
+
 		document.getElementById("button-up").addEventListener("click", function (e) {
 			e.preventDefault();
 			if (hiscores.page > 0) {
@@ -175,8 +180,9 @@ hiscores.initalizeRightsideButtons = (loc = "hiscores") => {
 		// Filter clear only appears when filters are present
 		document.getElementById("filter_clear").addEventListener("click", function (e) {
 			e.preventDefault();
-			let pageRemovedFiltersLocation = window.location.search.split(/\?iron=[A-z]+|\?ultiron=[A-z]+|\?hciron=[A-z]+|\?maxXP=[\d\.]+/).join('');
-			window.location.replace(`./${loc}.html${pageRemovedFiltersLocation}`);
+			const skill = (params.skill) ? `&skill=${params.skill}` : ``;
+			const world = (params.world) ? `&world=${params.world}` : ``;
+			window.location.replace(`./${loc}.html${world}${skill}`);
 		})
 	}
 }

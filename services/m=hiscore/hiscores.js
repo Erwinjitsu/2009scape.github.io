@@ -58,67 +58,6 @@ hiscores.loadUserTableByRank = (rank) => {
 	});
 }
 
-// Populate functions
-hiscores.populateSkillHSTable = () => {
-	for (let i = 0; i < 25; i++) {
-		row = document.getElementsByClassName(`row row${i + 1}`)[0];
-		const playerData = hiscores.rows[i];
-
-		row.childNodes[1].replaceWith(document.createElement("td"));
-		row.childNodes[1].className = "rankCol";
-		row.childNodes[1].innerHTML = playerData.rank;
-
-		row.childNodes[3].replaceWith(document.createElement("td"));
-		row.childNodes[3].className = "alL";
-		row.childNodes[3].innerHTML = `<a href="./hiscores.html${playerData ? "?player=" + playerData.name : ""}${hiscores.getFiltersAsURLparams()}">${playerData ? hiscores.formatName(playerData.name, playerData.ironMode, playerData.expRate) : ""}</a>`;
-
-		row.childNodes[5].replaceWith(document.createElement("td"));
-		row.childNodes[5].className = "alL";
-		row.childNodes[5].innerHTML = playerData ? playerData.level : "";
-
-		row.childNodes[7].replaceWith(document.createElement("td"));
-		row.childNodes[7].className = "alL";
-		row.childNodes[7].innerHTML = playerData ? playerData.xp.toLocaleString() : "";
-	}
-}
-
-hiscores.populatePlayerHSTable = () => {
-
-	switch (Number(hiscores.rows[0].ironMode)) {
-		case 0x20:
-			hiscores.setHeadSkillIcon("../../site/img/osrsimg/ironman.webp");
-			break;
-		case 0x40:
-			hiscores.setHeadSkillIcon("../../site/img/osrsimg/hcim.webp");
-			break;
-		case 0x80:
-			hiscores.setHeadSkillIcon("../../site/img/osrsimg/ultimateironman.webp");
-			break;
-		default:
-			hiscores.setHeadSkillIcon("Constitution");
-	}
-
-	for (let i = 0; i < 25; i++) {
-		row = document.getElementsByClassName(`row row${i + 1}`)[0];
-
-		row.childNodes[1].replaceWith(document.createElement("td"));
-		row.childNodes[1].className = "rankCol";
-		row.childNodes[1].innerHTML = hiscores.rows[i].rank;
-
-		row.childNodes[3].replaceWith(document.createElement("td"));
-		row.childNodes[3].className = "alL";
-		row.childNodes[3].innerHTML = `<a href="./hiscores.html?skill=${i}?player=${hiscores.rows[i].name}${hiscores.getFiltersAsURLparams()}">${hiscores.sName[i]}</a>`;
-
-		row.childNodes[5].replaceWith(document.createElement("td"));
-		row.childNodes[5].className = "alL";
-		row.childNodes[5].innerHTML = hiscores.rows[i].level;
-
-		row.childNodes[7].replaceWith(document.createElement("td"));
-		row.childNodes[7].className = "alL";
-		row.childNodes[7].innerHTML = hiscores.rows[i].xp.toLocaleString();
-	}
-}
-
 hiscores.loadSkillTable = (skillId) => {
 	hiscores.setHeadSkillText(hiscores.sName[skillId]);
 	hiscores.setHeadSkillIcon(hiscores.sName[skillId]);
@@ -172,6 +111,72 @@ hiscores.loadUserInSkillTable = (skillId, username) => {
 	});
 }
 
+// Populate functions
+hiscores.populateSkillHSTable = () => {
+	for (let i = 0; i < 25; i++) {
+		row = document.getElementsByClassName(`row row${i + 1}`)[0];
+		const playerData = hiscores.rows[i];
+		let unset = false;
+
+		if (!playerData || playerData.name === "") {
+			unset = true;
+		}
+
+		row.childNodes[1].replaceWith(document.createElement("td"));
+		row.childNodes[1].className = "rankCol";
+		row.childNodes[1].innerHTML = (unset) ? "" : playerData.rank;
+
+		row.childNodes[3].replaceWith(document.createElement("td"));
+		row.childNodes[3].className = "alL";
+		row.childNodes[3].innerHTML = (unset) ? "" : `<a href="./hiscores.html${"?player=" + playerData.name}${hiscores.getFiltersAsURLparams()}">${hiscores.formatName(playerData.name, playerData.ironMode, playerData.expRate)}</a>`;
+
+		row.childNodes[5].replaceWith(document.createElement("td"));
+		row.childNodes[5].className = "alL";
+		row.childNodes[5].innerHTML = (unset) ? "" : playerData.level;
+
+		row.childNodes[7].replaceWith(document.createElement("td"));
+		row.childNodes[7].className = "alL";
+		row.childNodes[7].innerHTML = (unset) ? "" : playerData.xp.toLocaleString();
+	}
+}
+
+hiscores.populatePlayerHSTable = () => {
+
+	switch (Number(hiscores.rows[0].ironMode)) {
+		case 0x20:
+			hiscores.setHeadSkillIcon("../../site/img/osrsimg/ironman.webp");
+			break;
+		case 0x40:
+			hiscores.setHeadSkillIcon("../../site/img/osrsimg/hcim.webp");
+			break;
+		case 0x80:
+			hiscores.setHeadSkillIcon("../../site/img/osrsimg/ultimateironman.webp");
+			break;
+		default:
+			hiscores.setHeadSkillIcon("Constitution");
+	}
+
+	for (let i = 0; i < 25; i++) {
+		row = document.getElementsByClassName(`row row${i + 1}`)[0];
+
+		row.childNodes[1].replaceWith(document.createElement("td"));
+		row.childNodes[1].className = "rankCol";
+		row.childNodes[1].innerHTML = hiscores.rows[i].rank;
+
+		row.childNodes[3].replaceWith(document.createElement("td"));
+		row.childNodes[3].className = "alL";
+		row.childNodes[3].innerHTML = `<a href="./hiscores.html?skill=${i}?player=${hiscores.rows[i].name}${hiscores.getFiltersAsURLparams()}">${hiscores.sName[i]}</a>`;
+
+		row.childNodes[5].replaceWith(document.createElement("td"));
+		row.childNodes[5].className = "alL";
+		row.childNodes[5].innerHTML = hiscores.rows[i].level;
+
+		row.childNodes[7].replaceWith(document.createElement("td"));
+		row.childNodes[7].className = "alL";
+		row.childNodes[7].innerHTML = hiscores.rows[i].xp.toLocaleString();
+	}
+}
+
 hiscores.filter = 0;
 if (params.iron) {
 	let irons = params.iron.split(";");
@@ -179,12 +184,15 @@ if (params.iron) {
 	for (let i = 0; i < irons.length; i++) {
 		if (irons[i] === "nim") {
 			hiscores.filter |= filters.IRON_STD;
+			document.getElementById('check_iron').checked = true;
 		}
 		if (irons[i] === "hcim") {
 			hiscores.filter |= filters.IRON_HCM;
+			document.getElementById('check_hciron').checked = true;
 		}
 		if (irons[i] === "uim") {
 			hiscores.filter |= filters.IRON_UIM;
+			document.getElementById('check_ultiron').checked = true;
 		}
 	}
 }
@@ -208,6 +216,9 @@ if (params.maxXP || hiscores.filter != 0) {
 			hiscores.filter |= filters.EXP_1X;
 			break;
 	}
+
+	document.getElementById('maxXP').value = params.maxXP;
+	document.getElementById('maxXPoutput').innerHTML = Math.round((Math.pow(maxXP, 3) / 3 - 1.6 * Math.pow(parseInt(maxXP), 2) + 4 * parseInt(maxXP) - 1.8) * 2) / 2;
 }
 if (params.world) {
 	hiscores.world = Number(params.world);
@@ -228,21 +239,7 @@ if (params.skill) {
 	hiscores.loadSkillTable(24);
 }
 
-if (params.iron) {
-	let irons = params.iron.split(";");
-
-	for (let i = 0; i < irons.length; i++) {
-		if (irons[i] === "nim") {
-			document.getElementById('check_iron').checked = true;
-		}
-		if (irons[i] === "hcim") {
-			document.getElementById('check_hciron').checked = true;
-		}
-		if (irons[i] === "uim") {
-			document.getElementById('check_ultiron').checked = true;
-		}
-	}
-
+if (hiscores.filter != 0) {
 	document.getElementById("filter_submit").value = "Filter";
 	document.getElementById("filter_div").style.height = "134px";
 	// Add disable button
@@ -251,12 +248,6 @@ if (params.iron) {
 	document.getElementById("filter_clear_div").innerHTML = "";
 	// Change width to 134 minus button size
 	document.getElementById("filter_div").style.height = "110px";
-}
-if (params.maxXP) {
-	let maxXP = Number(params.maxXP);
-
-	document.getElementById('maxXP').value = params.maxXP;
-	document.getElementById('maxXPoutput').innerHTML = Math.round((Math.pow(maxXP, 3) / 3 - 1.6 * Math.pow(parseInt(maxXP), 2) + 4 * parseInt(maxXP) - 1.8) * 2) / 2;
 }
 
 hiscores.initializePageArrows();
