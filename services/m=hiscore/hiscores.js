@@ -128,7 +128,7 @@ hiscores.loadSkillTable = (skillId) => {
 		headers: {
 			"Content-Type": "application/json",
 		},
-		body: JSON.stringify({ type: 1, id: skillId, page: hiscores.page })
+		body: JSON.stringify({ type: 1, id: skillId, page: hiscores.page, filter: hiscores.filter })
 	}).then(response => response.json()).then(result => {
 
 		hiscores.type = result.type;
@@ -155,7 +155,7 @@ hiscores.loadUserInSkillTable = (skillId, username) => {
 		headers: {
 			"Content-Type": "application/json",
 		},
-		body: JSON.stringify({ type: 3, id: skillId, name: username })
+		body: JSON.stringify({ type: 3, id: skillId, name: username, filter: hiscores.filter })
 	}).then(response => response.json()).then(result => {
 
 		hiscores.type = result.type;
@@ -172,6 +172,43 @@ hiscores.loadUserInSkillTable = (skillId, username) => {
 	});
 }
 
+hiscores.filter = 0;
+if (params.iron) {
+	let irons = params.iron.split(";");
+
+	for (let i = 0; i < irons.length; i++) {
+		if (irons[i] === "nim") {
+			hiscores.filter |= filters.IRON_STD;
+		}
+		if (irons[i] === "hcim") {
+			hiscores.filter |= filters.IRON_HCM;
+		}
+		if (irons[i] === "uim") {
+			hiscores.filter |= filters.IRON_UIM;
+		}
+	}
+}
+if (hiscores.filter == 0 && (params.iron || params.maxXP)) {
+	hiscores.filter |= filters.IRON_NON | filters.IRON_STD | filters.IRON_HCM | filters.IRON_UIM;
+}
+if (params.maxXP || hiscores.filter != 0) {
+	let maxXP = (params.maxXP) ? Number(params.maxXP) : 4;
+
+	switch (maxXP) {
+		case 4:
+			hiscores.filter |= filters.EXP_10X;
+			/* fallthrough */
+		case 3:
+			hiscores.filter |= filters.EXP_5X;
+			/* fallthrough */
+		case 2:
+			hiscores.filter |= filters.EXP_2X;
+			/* fallthrough */
+		case 1:
+			hiscores.filter |= filters.EXP_1X;
+			break;
+	}
+}
 if (params.world) {
 	hiscores.world = Number(params.world);
 }
@@ -192,7 +229,19 @@ if (params.skill) {
 }
 
 if (params.iron) {
-	document.getElementById('check_iron').checked = params.iron === "true";
+	let irons = params.iron.split(";");
+
+	for (let i = 0; i < irons.length; i++) {
+		if (irons[i] === "nim") {
+			document.getElementById('check_iron').checked = true;
+		}
+		if (irons[i] === "hcim") {
+			document.getElementById('check_hciron').checked = true;
+		}
+		if (irons[i] === "uim") {
+			document.getElementById('check_ultiron').checked = true;
+		}
+	}
 
 	document.getElementById("filter_submit").value = "Filter";
 	document.getElementById("filter_div").style.height = "134px";
@@ -203,15 +252,11 @@ if (params.iron) {
 	// Change width to 134 minus button size
 	document.getElementById("filter_div").style.height = "110px";
 }
-if (params.ultiron) {
-	document.getElementById('check_ultiron').checked = params.ultiron === "true";
-}
-if (params.hciron) {
-	document.getElementById('check_hciron').checked = params.hciron === "true";
-}
 if (params.maxXP) {
+	let maxXP = Number(params.maxXP);
+
 	document.getElementById('maxXP').value = params.maxXP;
-	document.getElementById('maxXPoutput').innerHTML = params.maxXP;
+	document.getElementById('maxXPoutput').innerHTML = Math.round((Math.pow(maxXP, 3) / 3 - 1.6 * Math.pow(parseInt(maxXP), 2) + 4 * parseInt(maxXP) - 1.8) * 2) / 2;
 }
 
 hiscores.initializePageArrows();

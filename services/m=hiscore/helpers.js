@@ -1,6 +1,18 @@
 var hiscores = hiscores || {};
 var params = {}
 
+// A filter "enum"
+const filters = Object.freeze({
+	EXP_1X: 0x01,
+	EXP_2X: 0x02,
+	EXP_5X: 0x04,
+	EXP_10X: 0x08,
+	IRON_NON: 0x10,
+	IRON_STD: 0x20,
+	IRON_HCM: 0x40,
+	IRON_UIM: 0x80,
+});
+
 /**
  * URL ?player=guthix will result in object obj["player"] = "guthix"
  * In the same example params["page"] would yield an undefined value
@@ -135,12 +147,28 @@ hiscores.initalizeRightsideButtons = (loc = "hiscores") => {
 
 	document.getElementById("filter_submit").addEventListener("click", function (e) {
 		e.preventDefault();
-		const ironparam = `?iron=${document.getElementById('check_iron').checked}`;
-		const ultironparam = `?ultiron=${document.getElementById('check_ultiron').checked}`;
-		const hcironparam = `?hciron=${document.getElementById('check_hciron').checked}`;
-		const maxXP = `?maxXP=${document.getElementById("maxXP").value}`;
-		const world = `?world=${params.world}`;
-		window.location.replace(`./${loc}.html${ironparam}${ultironparam}${hcironparam}${maxXP}${world}`);
+		let irons = "";
+		if (document.getElementById('check_iron').checked) {
+			irons += "nim";
+		}
+		if (document.getElementById('check_ultiron').checked) {
+			if (irons !== "") {
+				irons += ";";
+			}
+			irons += "uim";
+		}
+		if (document.getElementById('check_hciron').checked) {
+			if (irons !== "") {
+				irons += ";";
+			}
+			irons += "hcim";
+		}
+
+		const ironparam = `?iron=${irons}`;
+		const maxXP = `&maxXP=${document.getElementById("maxXP").value}`;
+		const skill = (params.skill) ? `&skill=${params.skill}` : ``;
+		const world = (params.world) ? `&world=${params.world}` : ``;
+		window.location.replace(`./${loc}.html${ironparam}${maxXP}${world}${skill}`);
 	});
 
 	if (document.getElementById("filter_clear")) {
@@ -207,7 +235,8 @@ hiscores.formatName = (name, ironStatus = 0, expRate, aposS = false,) => {
 			break;
 	}
 
-	if ((params.world === "1" && xpRate != 1) || (params.world === "2" && xpRate != 5)) {
+	// Used to check based on world which does not currently apply
+	if (xpRate != 5) {
 		return name + ` <span style="color: rgba(${Math.max(0, 80 - Math.pow(xpRate, 1.7) * 10)}, 0, 0, 0.4);">${xpRate}x</span>`;
 	}
 

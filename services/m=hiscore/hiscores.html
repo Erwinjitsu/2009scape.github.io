@@ -420,11 +420,12 @@ layout: hiscore
                           <table class="center" style="margin: 0 auto;">
                              <tr>
                                 <td>
-                                   <input class="nonBlueInputSlider" id="maxXP" type="range" min="1" max="10" value="10"
-                                      step="0.5"
-                                      oninput="this.nextElementSibling.nextElementSibling.value = this.value % 1 != 0 ? this.value : this.value + '.0'">
+                                   <!-- The equation should calculate numbers [1, 2.5, 5, 10, 20] -->
+                                   <input class="nonBlueInputSlider" id="maxXP" type="range"
+                                          min="1" max="4" value="4"
+                                          oninput="xpRate.value=Math.round((Math.pow(parseInt(this.value), 3) / 3 - 1.6 * Math.pow(parseInt(this.value), 2) + 4 * parseInt(this.value) - 1.8) * 2) / 2">
                                    <br>
-                                   Max XP Rate: <output id="maxXPoutput">10</output>
+                                   Max XP Rate: <output id="maxXPoutput" name="xpRate">10</output>
                                 </td>
                              </tr>
                           </table>
