@@ -1,5 +1,41 @@
-var hiscores = hiscores || {};
-var params = {}
+var hiscores = {
+	type: 0,
+	id: 0,
+	page: 0,
+	world: 1,
+	scaled: false,
+	filter: 0,
+	rows: [],
+	apiURL: "https://localhost:3060",
+	sName: [
+		"Attack",
+		"Defence",
+		"Strength",
+		"Hitpoints",
+		"Ranged",
+		"Prayer",
+		"Magic",
+		"Cooking",
+		"Woodcutting",
+		"Fletching",
+		"Fishing",
+		"Firemaking",
+		"Crafting",
+		"Smithing",
+		"Mining",
+		"Herblore",
+		"Agility",
+		"Thieving",
+		"Slayer",
+		"Farming",
+		"Runecrafting",
+		"Hunter",
+		"Construction",
+		"Summoning",
+		"Overall"
+	],
+};
+var params = {};
 
 // A filter "enum"
 const filters = Object.freeze({
@@ -41,44 +77,6 @@ function getParams() {
 
 params = getParams();
 
-hiscores.apiURL = "https://api.2009scape.org:3060";
-
-hiscores.sName = [
-	"Attack",
-	"Defence",
-	"Strength",
-	"Hitpoints",
-	"Ranged",
-	"Prayer",
-	"Magic",
-	"Cooking",
-	"Woodcutting",
-	"Fletching",
-	"Fishing",
-	"Firemaking",
-	"Crafting",
-	"Smithing",
-	"Mining",
-	"Herblore",
-	"Agility",
-	"Thieving",
-	"Slayer",
-	"Farming",
-	"Runecrafting",
-	"Hunter",
-	"Construction",
-	"Summoning",
-	"Overall"
-]
-
-
-hiscores.page = 0;
-hiscores.world = 1;
-hiscores.currentSkillId = "";
-
-hiscores.tableData = [];
-hiscores.defaultTableData = [];
-
 hiscores.linkLeftTabSkillNames = (loc = "hiscores") => {
 	hiscores.sName.forEach((skill, index) => {
 		row = document.getElementsByClassName(`   ${skill}    ico`)[0].addEventListener("click", function (e) {
@@ -107,31 +105,26 @@ hiscores.linkLeftTabActivityNames = (loc = "activities") => {
 	});
 }
 
-hiscores.initializePageArrows = (loc = "hiscores") => {
-	if (!params.skill && params.player) {
-		document.getElementById("button-up").style.visibility = 'hidden';
-		document.getElementById("button-down").style.visibility = 'hidden';
-	} else {
-		if (!params.page || params.page == "0") {
-			document.getElementById("button-up").style.visibility = 'hidden';
-		}
-		// TODO: Last page hiding as well
+hiscores.setPageArrowsVisibility = (up, down) => {
+	document.getElementById("button-up").style.visibility = (up) ? 'visible' : 'hidden';
+	document.getElementById("button-down").style.visibility = (down) ? 'visible' : 'hidden';
+}
 
-		document.getElementById("button-up").addEventListener("click", function (e) {
-			e.preventDefault();
-			if (hiscores.page > 0) {
-				hiscores.page--;
-			}
-			let pageRemovedWindowLocation = window.location.search.split(/\?page=\d*/).join('');
-			window.location.replace(`./${loc}.html${pageRemovedWindowLocation}?page=${hiscores.page}`);
-		});
-		document.getElementById("button-down").addEventListener("click", function (e) {
-			e.preventDefault();
-			hiscores.page++;
-			let pageRemovedWindowLocation = window.location.search.split(/\?page=\d*/).join('');
-			window.location.replace(`./${loc}.html${pageRemovedWindowLocation}?page=${hiscores.page}`);
-		});
-	}
+hiscores.initializePageArrows = (loc = "hiscores") => {
+	document.getElementById("button-up").addEventListener("click", function (e) {
+		e.preventDefault();
+		if (hiscores.page > 0) {
+			hiscores.page--;
+		}
+		let pageRemovedWindowLocation = window.location.search.split(/\?page=\d*/).join('');
+		window.location.replace(`./${loc}.html${pageRemovedWindowLocation}?page=${hiscores.page}`);
+	});
+	document.getElementById("button-down").addEventListener("click", function (e) {
+		e.preventDefault();
+		hiscores.page++;
+		let pageRemovedWindowLocation = window.location.search.split(/\?page=\d*/).join('');
+		window.location.replace(`./${loc}.html${pageRemovedWindowLocation}?page=${hiscores.page}`);
+	});
 }
 
 hiscores.initalizeRightsideButtons = (loc = "hiscores") => {
@@ -170,17 +163,18 @@ hiscores.initalizeRightsideButtons = (loc = "hiscores") => {
 		}
 
 		const ironparam = `?iron=${irons}`;
+		const modifier = `&modifier=${document.getElementById("check_modifier").checked}`;
 		const maxXP = `&maxXP=${document.getElementById("maxXP").value}`;
 		const skill = (params.skill) ? `&skill=${params.skill}` : ``;
 		const world = (params.world) ? `&world=${params.world}` : ``;
-		window.location.replace(`./${loc}.html${ironparam}${maxXP}${world}${skill}`);
+		window.location.replace(`./${loc}.html${ironparam}${maxXP}${modifier}${world}${skill}`);
 	});
 
 	if (document.getElementById("filter_clear")) {
 		// Filter clear only appears when filters are present
 		document.getElementById("filter_clear").addEventListener("click", function (e) {
 			e.preventDefault();
-			const skill = (params.skill) ? `&skill=${params.skill}` : ``;
+			const skill = (params.skill) ? `?skill=${params.skill}` : ``;
 			const world = (params.world) ? `&world=${params.world}` : ``;
 			window.location.replace(`./${loc}.html${world}${skill}`);
 		})
@@ -207,7 +201,7 @@ hiscores.addSkillsAndActivityFilters = () => {
 }
 
 hiscores.getFiltersAsURLparams = () => {
-	let paramz = params.iron ? `?iron=${params.iron}?hciron=${params.hciron}?ultiron=${params.ultiron}?maxXP=${params.maxXP}` : "";
+	let paramz = params.iron ? `?iron=${params.iron}&maxXP=${params.maxXP}` : "";
 	paramz += params.world ? `?world=${params.world}` : "";
 	return paramz;
 }

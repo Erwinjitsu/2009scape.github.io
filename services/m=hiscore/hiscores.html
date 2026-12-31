@@ -379,7 +379,7 @@ layout: hiscore
                     </form>
                  </div>
                  <div class="subsectionHeader search_title">Filter</div>
-                 <div id="filter_div" class="search_tiny_bit_more_large" style="height: 110px;">
+                 <div id="filter_div" class="search_tiny_bit_more_large" style="height: 152px;">
                     <form action="./hiscores.html" method="post" class="no_margin">
                        <div id="remember">
                           <label for="rem">
@@ -429,6 +429,21 @@ layout: hiscore
                                 </td>
                              </tr>
                           </table>
+                          <table class="center" style="margin: 0 auto;">
+                             <tr>
+                                <td>
+									Use modifiers:
+                                </td>
+                                <td>
+                                   <span style="white-space: nowrap;">
+                                     <label class="control control-checkbox">
+                                     <input type="checkbox" name="check_modifier" id="check_modifier"
+                                           class="checkbox" style="pointer-events: none;" checked/>
+                                     <div class="control_indicator" style="top: 5px;"></div>
+                                   </span>
+                                </td>
+                             </tr>
+                          </table>
                           </label>
                        </div>
                        <input id="filter_submit" type="submit" name="submit" class="buttonmedium" value="Filter"
@@ -438,7 +453,7 @@ layout: hiscore
                     </form>
                  </div>
                  <div class="subsectionHeader search_title">Legend</div>
-                 <div class="search_custom_large" id="friends_search">
+                 <div class="search_custom_large" id="friends_search" style="height: 85px;">
                     <div class="friendsContent" style="padding-top: 8px;">
                        <img src="../../site/img/osrsimg/ironman.webp" style="height: 11px;"> Ironman
                        <br>

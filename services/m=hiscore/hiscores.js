@@ -1,4 +1,5 @@
-var hiscores = hiscores || {};
+// hiscores.js
+// Remember to include helpers.js before including this file
 
 // Fetch functions
 hiscores.loadDefaultHSTable = () => {
@@ -9,12 +10,18 @@ hiscores.loadDefaultHSTable = () => {
 hiscores.loadUserTable = (username) => {
 	username = username.split("%20").join(" ");
 
+	data = {
+		type: 2,
+		name: username,
+		scaled: hiscores.scaled,
+	};
+
 	fetch(`${hiscores.apiURL}`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
 		},
-		body: JSON.stringify({ type: 2, name: username })
+		body: JSON.stringify(data)
 	}).then(response => response.json()).then(result => {
 		document.getElementById('search_name').style.color = 'black';
 
@@ -36,12 +43,18 @@ hiscores.loadUserTable = (username) => {
 }
 
 hiscores.loadUserTableByRank = (rank) => {
+	data = {
+		type: 2,
+		rank: rank,
+		scaled: hiscores.scaled,
+	};
+
 	fetch(`${hiscores.apiURL}`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
 		},
-		body: JSON.stringify({ type: 2, rank: rank })
+		body: JSON.stringify(data)
 	}).then(response => response.json()).then(result => {
 		hiscores.type = result.type;
 		if (result.type == 16) {
@@ -62,12 +75,20 @@ hiscores.loadSkillTable = (skillId) => {
 	hiscores.setHeadSkillText(hiscores.sName[skillId]);
 	hiscores.setHeadSkillIcon(hiscores.sName[skillId]);
 
+	data = {
+		type: 1,
+		id: skillId,
+		page: hiscores.page,
+		filter: hiscores.filter,
+		scaled: hiscores.scaled,
+	};
+
 	fetch(`${hiscores.apiURL}`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
 		},
-		body: JSON.stringify({ type: 1, id: skillId, page: hiscores.page, filter: hiscores.filter })
+		body: JSON.stringify(data)
 	}).then(response => response.json()).then(result => {
 
 		hiscores.type = result.type;
@@ -87,14 +108,22 @@ hiscores.loadSkillTable = (skillId) => {
 hiscores.loadUserInSkillTable = (skillId, username) => {
 	hiscores.setHeadSkillText(hiscores.sName[skillId]);
 	hiscores.setHeadSkillIcon(hiscores.sName[skillId]);
-
 	username = username.split("%20").join(" ");
+
+	data = {
+		type: 3,
+		id: skillId,
+		name: username,
+		filter: hiscores.filter,
+		scaled: hiscores.scaled,
+	};
+
 	fetch(`${hiscores.apiURL}`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",
 		},
-		body: JSON.stringify({ type: 3, id: skillId, name: username, filter: hiscores.filter })
+		body: JSON.stringify(data)
 	}).then(response => response.json()).then(result => {
 
 		hiscores.type = result.type;
@@ -113,10 +142,11 @@ hiscores.loadUserInSkillTable = (skillId, username) => {
 
 // Populate functions
 hiscores.populateSkillHSTable = () => {
+	let unset = false;
+
 	for (let i = 0; i < 25; i++) {
 		row = document.getElementsByClassName(`row row${i + 1}`)[0];
 		const playerData = hiscores.rows[i];
-		let unset = false;
 
 		if (!playerData || playerData.name === "") {
 			unset = true;
@@ -138,6 +168,8 @@ hiscores.populateSkillHSTable = () => {
 		row.childNodes[7].className = "alL";
 		row.childNodes[7].innerHTML = (unset) ? "" : playerData.xp.toLocaleString();
 	}
+
+	hiscores.setPageArrowsVisibility(hiscores.page != 0, unset == false);
 }
 
 hiscores.populatePlayerHSTable = () => {
@@ -175,9 +207,10 @@ hiscores.populatePlayerHSTable = () => {
 		row.childNodes[7].className = "alL";
 		row.childNodes[7].innerHTML = hiscores.rows[i].xp.toLocaleString();
 	}
+
+	hiscores.setPageArrowsVisibility(false, false);
 }
 
-hiscores.filter = 0;
 if (params.iron) {
 	let irons = params.iron.split(";");
 
@@ -226,6 +259,10 @@ if (params.world) {
 if (params.page) {
 	hiscores.page = Number(params.page);
 }
+if (params.modifier) {
+	hiscores.scaled = params.modifier != "true";
+	document.getElementById('check_modifier').checked = params.modifier == "true";
+}
 
 if (params.skill) {
 	if (params.player && !params.page) {
@@ -241,13 +278,13 @@ if (params.skill) {
 
 if (hiscores.filter != 0) {
 	document.getElementById("filter_submit").value = "Filter";
-	document.getElementById("filter_div").style.height = "134px";
+	document.getElementById("filter_div").style.height = "152px";
 	// Add disable button
 	document.getElementById("filter_clear_div").innerHTML = `<input id="filter_clear" type="submit" name="submit" class="buttonmedium" value="Clear" style="margin-top: 2px;">`
 } else {
 	document.getElementById("filter_clear_div").innerHTML = "";
 	// Change width to 134 minus button size
-	document.getElementById("filter_div").style.height = "110px";
+	document.getElementById("filter_div").style.height = "124px";
 }
 
 hiscores.initializePageArrows();

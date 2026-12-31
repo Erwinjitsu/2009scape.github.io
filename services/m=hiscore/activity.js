@@ -1,4 +1,5 @@
-var hiscores = hiscores || {};
+// activity.js
+// Remember to include helpers.js before including this file
 
 let activityInfo = [];
 
